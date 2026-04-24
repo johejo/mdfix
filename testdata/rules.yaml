@@ -1,0 +1,4 @@
+rules:
+  ticket_link:
+    from: '\b(XYZ-\d+)\b'
+    to: '[$1](https://example.com/$1)'
