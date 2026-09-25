@@ -5,7 +5,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 )
+
+// version can be set at build time with -ldflags "-X main.version=...".
+var version string
 
 func main() {
 	if err := run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr); err != nil {
@@ -19,13 +23,19 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	fs.SetOutput(stderr)
 
 	var (
-		configPath string
-		inPlace    bool
+		configPath  string
+		inPlace     bool
+		showVersion bool
 	)
 	fs.StringVar(&configPath, "c", "", "path to rule config YAML file")
 	fs.BoolVar(&inPlace, "w", false, "overwrite input file in-place")
+	fs.BoolVar(&showVersion, "version", false, "print version and exit")
 
 	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if showVersion {
+		_, err := fmt.Fprintln(stdout, buildVersion())
 		return err
 	}
 
@@ -74,4 +84,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 
 	return nil
+}
+
+func buildVersion() string {
+	if version != "" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		return info.Main.Version
+	}
+	return "(unknown)"
 }

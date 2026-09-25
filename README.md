@@ -46,6 +46,7 @@ mdfix -c rules.yaml [options] [file]
 | `file` | Input Markdown file. If omitted or `-`, reads from stdin. |
 | `-c` | Path to the rule config file. |
 | `-w` | Overwrite the input file in-place. Without this flag, output goes to stdout. |
+| `-version` | Print the version and exit. No rule config is required. |
 
 ## Behavior
 

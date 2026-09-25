@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
@@ -89,5 +90,36 @@ func TestRunStdin(t *testing.T) {
 	expected := "[XYZ-9999](https://example.com/XYZ-9999)\n"
 	if stdout.String() != expected {
 		t.Errorf("got %q, want %q", stdout.String(), expected)
+	}
+}
+
+func TestRunVersion(t *testing.T) {
+	oldVersion := version
+	t.Cleanup(func() { version = oldVersion })
+	version = "v1.2.3"
+
+	var stdout, stderr bytes.Buffer
+	if err := run([]string{"-version"}, nil, &stdout, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := stdout.String(), "v1.2.3\n"; got != want {
+		t.Errorf("version output = %q, want %q", got, want)
+	}
+	if stderr.Len() != 0 {
+		t.Errorf("unexpected stderr: %q", stderr.String())
+	}
+}
+
+func TestBuildVersionFromBuildInfo(t *testing.T) {
+	oldVersion := version
+	t.Cleanup(func() { version = oldVersion })
+	version = ""
+
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		t.Fatal("build info unavailable in test binary")
+	}
+	if got := buildVersion(); got != info.Main.Version {
+		t.Errorf("buildVersion() = %q, want %q", got, info.Main.Version)
 	}
 }
